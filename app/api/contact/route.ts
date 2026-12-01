@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { bindings, waitUntil } from "@/lib/cloudflare";
 
 /** Anything longer than this is a paste accident, not a question for us. */
 const MAX_MESSAGE = 4000;
@@ -112,5 +113,61 @@ export async function POST(request: Request) {
     );
   }
 
+  // The message already reached our inbox, so whatever happens to the CRM copy
+  // stays out of the answer the sender gets.
+  await recordInquiry(email, phone, message);
+
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Copies a sent message into Simple CRM (the coordination-simple-crm Worker) as
+ * an inquiry, through the CRM service binding rather than a public URL. Never
+ * throws: a CRM failure is only logged.
+ */
+async function recordInquiry(email: string, phone: string, message: string) {
+  // Like the rest of the app, only production talks to Worker bindings; under
+  // `next dev` the CRM binding would point at a Worker that is not running.
+  if (process.env.NODE_ENV !== "production") {
+    console.info("Formularz kontaktowy: poza produkcją pomijam zapis zapytania w CRM");
+    return;
+  }
+
+  try {
+    const { CRM: crm } = await bindings();
+
+    if (!crm) {
+      console.info("Formularz kontaktowy: brak bindingu CRM, pomijam zapis zapytania");
+      return;
+    }
+
+    // The host is a placeholder: a service binding needs a valid URL but routes
+    // on the path alone.
+    const insert = crm
+      .fetch("https://crm/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "coordination", email, phone, message }),
+      })
+      .then(async (response) => {
+        if (!response.ok) {
+          const detail = await response.text().catch(() => "");
+
+          console.error(
+            `Formularz kontaktowy: CRM odrzucił zapytanie (HTTP ${response.status})`,
+            detail.slice(0, 500),
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Formularz kontaktowy: nie udało się zapisać zapytania w CRM", error);
+      });
+
+    const defer = await waitUntil().catch(() => undefined);
+
+    if (defer) defer(insert);
+    else await insert;
+  } catch (error) {
+    console.error("Formularz kontaktowy: nie udało się zapisać zapytania w CRM", error);
+  }
 }
