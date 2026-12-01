@@ -23,6 +23,12 @@
       // OpenNext calls back into the Worker itself; must match "name" above.
       "binding": "WORKER_SELF_REFERENCE",
       "service": "coordination-website"
+    },
+    {
+      // Simple CRM Worker on the same account: /api/contact records every
+      // sent contact-form message there as an inquiry.
+      "binding": "CRM",
+      "service": "coordination-simple-crm"
     }
   ],
   // next/image optimization through Cloudflare Images.
