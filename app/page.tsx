@@ -14,6 +14,7 @@ import ProcessTimeline from "@/components/ProcessTimeline/ProcessTimeline";
 import ReadinessPaths from "@/components/ReadinessPaths/ReadinessPaths";
 import HomeFaq from "@/components/HomeFaq/HomeFaq";
 import { baseOpenGraph, siteDescription, siteTitle } from "@/lib/site";
+import { jsonLdHtml, siteGraph } from "@/lib/structured-data";
 
 // Title and description are the root layout's defaults.
 export const metadata: Metadata = {
@@ -44,6 +45,8 @@ export default function Home() {
         <HomeFaq />
       </main>
       <Footer />
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph)} />
     </>
   );
 }
