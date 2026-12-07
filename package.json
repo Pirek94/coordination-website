@@ -15,7 +15,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply coordination --remote",
     "blog:import": "node --env-file-if-exists=.env scripts/import-blog.mts",
     "podcasts:import": "node --env-file-if-exists=.env scripts/import-podcasts.mts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:seo": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/legacy-urls.test.mts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.13",
