@@ -26,9 +26,6 @@ export function canonicalHostRedirect(url: URL, siteUrl: string): string | null 
 /** WordPress query parameters that name a post, page or attachment by its numeric id. */
 const ID_PARAMS = ["p", "page_id", "attachment_id"] as const;
 
-/** Where the search results went: the knowledge base lists every post. */
-export const SEARCH_TARGET = "/wiedza";
-
 export type LegacyQuery =
   /** Look the WordPress id up among the posts, then go to the post or to "/". */
   | { wpId: number }
@@ -36,9 +33,9 @@ export type LegacyQuery =
   | { location: string };
 
 /**
- * WordPress addressed content through the home page's query string
- * (/?p=123, /?page_id=5, /?attachment_id=7, /?s=foo). Next.js ignores the
- * query there and answers with the home page, a duplicate of it for every id.
+ * WordPress addressed posts through the home page's query string
+ * (/?p=123, /?page_id=5, /?attachment_id=7). Next.js ignores the query there
+ * and answers with the home page, a duplicate of it for every id.
  */
 export function legacyQuery(url: URL): LegacyQuery | null {
   if (url.pathname !== "/") return null;
@@ -51,8 +48,6 @@ export function legacyQuery(url: URL): LegacyQuery | null {
     // Ids are positive integers; D1 binds up to 2^53 safely, far above any WordPress id.
     return /^[1-9]\d{0,14}$/.test(value) ? { wpId: Number(value) } : { location: "/" };
   }
-
-  if (url.searchParams.has("s")) return { location: SEARCH_TARGET };
 
   return null;
 }

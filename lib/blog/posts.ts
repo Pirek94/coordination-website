@@ -59,8 +59,8 @@ export class PostError extends Error {
 const RESERVED_SLUGS = new Set([
   "admin", "api", "media", "wiedza", "faq", "o-nas", "dla-kogo", "proces", "wsparcie", "spolecznosc",
   "podcast-pno", "podcasty", "odcinek-podcastu", "regulamin", "polityka-prywatnosci", "assets", "fonts", "images",
-  "feed", "tag", "page", "blog", "podcast", "kontakt", "doradztwo-dla-firm", "comments", "wp-json", "category",
-  "author", "jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem",
+  "doradztwo-dla-firm", "category", "author",
+  "jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem",
 ]);
 
 const text = (value: unknown, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");

@@ -8,7 +8,7 @@ Krótka lista do Google Search Console (usługa `coordination.pl`). Szczegóły 
    - `http://coordination.pl/wiedza` → 301 na `https://coordination.pl/wiedza`,
    - `https://www.coordination.pl/faq` → 301 na `https://coordination.pl/faq` (wymaga rekordu DNS `www`),
    - `https://coordination.pl/?p=<id wpisu z WordPressa>` → 301 na wpis,
-   - `https://coordination.pl/feed`, `/tag/cokolwiek`, `/page/2`, `/2024/05/<slug>` → 301 na właściwą stronę, nigdy na 404,
+   - `https://coordination.pl/category/cokolwiek`, `/author/cokolwiek`, `/o-nas`, `/doradztwo-dla-firm` → 301 na właściwą stronę,
    - `https://coordination.pl/nie-istnieje` → 404, bez canonicala strony głównej,
    - `https://coordination.pl/robots.txt` i `/sitemap.xml` → 200.
 2. **Mapy witryn:** w „Mapy witryn” wyślij ponownie `https://coordination.pl/sitemap.xml` i sprawdź, że status to „Powodzenie”, a liczba wykrytych adresów zgadza się z liczbą wpisów i stron.
@@ -19,7 +19,7 @@ Krótka lista do Google Search Console (usługa `coordination.pl`). Szczegóły 
 4. **Sprawdzanie adresu URL:** wklej kilka adresów i obejrzyj „Wyświetl sprawdzoną stronę”:
    - wpis (np. `https://coordination.pl/<slug>`): kanoniczny wybrany przez Google = zadeklarowany, dane strukturalne „Nawigacja okruszkowa” bez błędów,
    - stronę z listy „Wykryta – obecnie nie zindeksowana”: po sprawdzeniu użyj **„Poproś o zindeksowanie”** (dzienny limit jest mały, wybierz najważniejsze),
-   - stary adres, np. `https://coordination.pl/?p=123` lub `/feed`: ma pokazać przekierowanie.
+   - stary adres, np. `https://coordination.pl/?p=123` lub `/category/cokolwiek`: ma pokazać przekierowanie.
 5. **Ulepszenia / dane strukturalne:** raport „Menu nawigacyjne” (breadcrumbs) i „Fragmenty rozszerzone” nie powinny mieć błędów.
 6. **Ustawienia → Statystyki indeksowania:** udział odpowiedzi 404 i 403 powinien spadać, a 301 rosnąć przez kilka tygodni, potem też spaść.
 

@@ -65,22 +65,15 @@ Po deployu warto przejść listę z [`docs/seo-checklist.md`](docs/seo-checklist
 | Stary adres | Dokąd (301) | Gdzie |
 | --- | --- | --- |
 | `/?p=<id>`, `/?page_id=<id>`, `/?attachment_id=<id>` | `/<slug>` wpisu z `posts.wp_id = <id>`, jeśli jest opublikowany i jego data już minęła; inaczej `/` | `worker.ts` |
-| `/?s=<fraza>` | `/wiedza` | `worker.ts` |
 | `/wp-content/uploads/RRRR/MM/<plik>` | `/media/<key>` zdjęcia z tabeli `media` (patrz niżej); bez dopasowania 410 | `worker.ts` |
-| `/feed`, `/feed/...`, `/comments/feed` | `/wiedza` | `next.config.ts` |
-| `/tag/...`, `/category/...`, `/author/...` | `/wiedza` | `next.config.ts` |
-| `/page/<n>`, `/wiedza/page/<n>` | `/wiedza/strona/<n>` (dla `n = 1`: `/wiedza`) | `next.config.ts` |
-| `/podcasty/page/<n>` | `/podcasty/strona/<n>` (dla `n = 1`: `/podcasty`) | `next.config.ts` |
-| `/RRRR/MM/<slug>`, `/RRRR/MM/DD/<slug>` | `/<slug>` | `next.config.ts` |
-| `/blog` | `/wiedza` | `next.config.ts` |
-| `/podcast`, `/odcinek-podcastu` | `/podcasty` | `next.config.ts` |
+| `/category/...`, `/author/...` | `/wiedza` | `next.config.ts` |
+| `/odcinek-podcastu` | `/podcasty` | `next.config.ts` |
 | `/odcinek-podcastu/<slug>/...` | `/<slug>` | `next.config.ts` |
-| `/kontakt` | `/#kontakt` | `next.config.ts` |
 | `/o-nas`, `/doradztwo-dla-firm` | `/` (FAQ z dawnej strony doradztwa jest pod `/faq`) | `next.config.ts` |
 | `/jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem` | ten sam adres z `-2` (w bazie jest tylko ta wersja) | `next.config.ts` |
 | `/<slug>/<cokolwiek>` (strony zdjęć, `/<slug>/feed`) | `/<slug>`, ale tylko gdy taki wpis jest widoczny; inaczej od razu 404 | `app/[slug]/[subpage]/route.ts` |
 
-Adresy z `/` na końcu Next.js najpierw przekierowuje (308) na wersję bez ukośnika. Słowa zajęte przez te przekierowania (`feed`, `tag`, `page`, `blog`, `podcast`, `kontakt`, `comments`, `wp-json` itd.) są w `RESERVED_SLUGS` (`lib/blog/posts.ts`), więc panel nie pozwoli założyć wpisu, którego przekierowanie by zasłoniło. Pozostałe adresy `/wp-*` i `*.php` zostają bez zmian (odcina je WAF).
+Adresy z `/` na końcu Next.js najpierw przekierowuje (308) na wersję bez ukośnika. Słowa zajęte przez te przekierowania (`o-nas`, `doradztwo-dla-firm`, `odcinek-podcastu`, `category`, `author` i slug wersji bez `-2`) są w `RESERVED_SLUGS` (`lib/blog/posts.ts`), więc panel nie pozwoli założyć wpisu, którego przekierowanie by zasłoniło. Pozostałe adresy `/wp-*` i `*.php` zostają bez zmian (odcina je WAF).
 
 **Zdjęcia z `/wp-content/uploads/`.** Worker bierze nazwę pliku, usuwa dopiski WordPressa (`-300x200`, `-scaled`, `-e1234567890`) i szuka w `media.original_name` (bez rozróżniania wielkości liter) dokładnie tej nazwy z rozszerzeniem z adresu, a gdy jej nie ma, tej samej nazwy z dowolnym rozszerzeniem. Tylko jedno trafienie daje 301 na `/media/<key>` (WebP); brak albo kilka trafień daje `410 Gone` z `X-Robots-Tag: noindex`. **Uwaga:** reguła WAF w Cloudflare „Block scanners” blokuje (403) wszystko, co zawiera `wp-content`, więc do Workera te żądania nie dochodzą, dopóki reguła nie zostanie zawężona (np. z wyjątkiem ścieżek zaczynających się od `/wp-content/uploads/`).
 

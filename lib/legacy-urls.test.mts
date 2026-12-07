@@ -34,9 +34,8 @@ test("ids that are not plain digits go home without a lookup", () => {
   }
 });
 
-test("search goes to /wiedza, other queries and paths are left alone", () => {
-  assert.deepEqual(legacyQuery(url("https://coordination.pl/?s=foo")), { location: "/wiedza" });
-  assert.deepEqual(legacyQuery(url("https://coordination.pl/?s=")), { location: "/wiedza" });
+test("other queries and paths, including search, are left alone", () => {
+  assert.equal(legacyQuery(url("https://coordination.pl/?s=foo")), null);
   assert.equal(legacyQuery(url("https://coordination.pl/?utm_source=x")), null);
   assert.equal(legacyQuery(url("https://coordination.pl/")), null);
   assert.equal(legacyQuery(url("https://coordination.pl/wiedza?p=1")), null);
