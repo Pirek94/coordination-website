@@ -96,8 +96,17 @@ function PostGrid({ posts, headingLevel = 2 }: { posts: PostSummary[]; headingLe
   );
 }
 
-/** First, last and the pages around the current one; gaps become an ellipsis. */
-function pageNumbers(page: number, pages: number) {
+/**
+ * Up to this many pages every number is shown, so each page of the list, and
+ * every post on it, is one click from the list's first page. Search engines
+ * leave pages many clicks deep undiscovered.
+ */
+const ALL_PAGES_UP_TO = 20;
+
+/** Every page, or with more pages first, last and those around the current one, gaps as an ellipsis. */
+function pageNumbers(page: number, pages: number): (number | "gap")[] {
+  if (pages <= ALL_PAGES_UP_TO) return Array.from({ length: pages }, (_, index) => index + 1);
+
   const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
 
   return shown.flatMap((n, index) => (index > 0 && n - shown[index - 1] > 1 ? ["gap" as const, n] : [n]));

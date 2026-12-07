@@ -59,11 +59,14 @@ a.step:hover { color: var(--orange); }
   flex: none;
 }
 
+/* Every page number is shown for up to 20 pages: they wrap onto more rows when the row is too narrow. */
 .pages {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
