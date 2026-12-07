@@ -10,18 +10,30 @@ const nextConfig: NextConfig = {
   },
   // Pages the old coordination.pl had that this site no longer does: their
   // addresses are indexed, so they lead somewhere instead of a 404.
+  // 301 rather than Next's `permanent: true` (308): the status search engines
+  // and old crawlers know best for a page that moved. Paths these take are in
+  // RESERVED_SLUGS (lib/blog/posts.ts), so no post can hide behind them.
+  // /?p=<id> and /wp-content/uploads/... are handled in worker.ts.
   async redirects() {
     return [
-      { source: "/o-nas", destination: "/", permanent: true },
+      { source: "/o-nas", destination: "/", statusCode: 301 },
+      // The consulting offer is the home page now; its FAQ moved to /faq.
+      { source: "/doradztwo-dla-firm", destination: "/", statusCode: 301 },
       // WordPress kept podcast entries under their own prefix; here they are
       // posts at /<slug>, listed at /podcasty.
-      { source: "/odcinek-podcastu", destination: "/podcasty", permanent: true },
+      { source: "/odcinek-podcastu", destination: "/podcasty", statusCode: 301 },
       // `:rest*` also takes the episode's image pages (/odcinek-podcastu/<slug>/<image>).
-      { source: "/odcinek-podcastu/:slug/:rest*", destination: "/:slug", permanent: true },
+      { source: "/odcinek-podcastu/:slug/:rest*", destination: "/:slug", statusCode: 301 },
       // WordPress archives of posts by category and author: the posts are listed at /wiedza.
       // A post's image and feed pages (/<slug>/<name>) go back to it in app/[slug]/[subpage]/route.ts.
-      { source: "/category/:path*", destination: "/wiedza", permanent: true },
-      { source: "/author/:path*", destination: "/wiedza", permanent: true },
+      { source: "/category/:path*", destination: "/wiedza", statusCode: 301 },
+      { source: "/author/:path*", destination: "/wiedza", statusCode: 301 },
+      // Only the "-2" copy of this post was imported; the address without it is the one linked to.
+      {
+        source: "/jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem",
+        destination: "/jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem-2",
+        statusCode: 301,
+      },
     ];
   },
 };

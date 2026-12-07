@@ -1,3 +1,4 @@
+import { baseOpenGraph } from "@/lib/site";
 import type { Metadata } from "next";
 import SubpageHeader from "@/components/SubpageHeader/SubpageHeader";
 import SectionIntro from "@/components/SectionIntro/SectionIntro";
@@ -28,11 +29,15 @@ const CHANGE_ROWS = SITUATIONS.map(({ id, title, after }) => ({
   to: after,
 }));
 
+const TITLE = "Dla kogo jest doradztwo";
+const DESCRIPTION =
+  "Doradztwo strategiczne dla małych firm, które już działają, ale rosną za ciężko. Rozpoznaj swoją sytuację i sprawdź, czy jesteś na właściwym etapie.";
+
 export const metadata: Metadata = {
-  title: "Dla kogo jest doradztwo",
-  description:
-    "Doradztwo strategiczne dla małych firm, które już działają, ale rosną za ciężko. Rozpoznaj swoją sytuację i sprawdź, czy jesteś na właściwym etapie.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/dla-kogo" },
+  openGraph: { ...baseOpenGraph, title: `${TITLE} | Coordination`, description: DESCRIPTION, url: "/dla-kogo" },
 };
 
 export default function DlaKogoPage() {

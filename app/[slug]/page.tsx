@@ -10,6 +10,7 @@ import { getPublishedPost, listPublishedPosts } from "@/lib/blog/posts";
 import { sectionOf } from "@/lib/blog/rows";
 import { podcastArtworkOrNull } from "@/lib/podcast";
 import { siteUrl } from "@/lib/site";
+import { jsonLdHtml, postGraph } from "@/lib/structured-data";
 import styles from "./post.module.css";
 
 // Rendered on a post's first visit, then served from the page cache until a
@@ -73,18 +74,18 @@ export default async function PostPage({ params }: Props) {
 
   const hero = heroImage(post);
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.seoDescription || post.summary,
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-    author: post.author ? { "@type": "Person", name: post.author } : undefined,
-    publisher: { "@type": "Organization", name: "Coordination", logo: `${siteUrl}/images/apple-touch-icon.png` },
-    image: hero ? `${siteUrl}${hero.src}` : undefined,
-    mainEntityOfPage: `${siteUrl}/${post.slug}`,
-  };
+  const structuredData = postGraph(
+    {
+      slug: post.slug,
+      title: post.title,
+      description: post.seoDescription || post.summary,
+      author: post.author,
+      publishedAt: post.publishedAt,
+      updatedAt: post.updatedAt,
+      image: hero ? `${siteUrl}${hero.src}` : undefined,
+    },
+    section,
+  );
 
   return (
     <>
@@ -126,11 +127,7 @@ export default async function PostPage({ params }: Props) {
 
       <Footer />
 
-      <script
-        type="application/ld+json"
-        // "<" never closes the script tag early, whatever a title contains.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(structuredData)} />
     </>
   );
 }

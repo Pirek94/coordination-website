@@ -15,6 +15,7 @@ Strona będzie dostępna pod adresem [http://localhost:3000](http://localhost:30
 
 ```bash
 npm run lint
+npm run test:seo   # testy przekierowań starych adresów (lib/legacy-urls.test.mts, node:test, bez zależności)
 npm run build
 npm start
 ```
@@ -30,7 +31,7 @@ npm run deploy    # build i wdrożenie na Cloudflare
 
 - `npm run preview` i `npm run deploy` wywołują `next build` w `.next`, więc nie odpalaj ich obok działającego `npm run dev`, bo nadpiszą mu pliki.
 - Klucze Resend ustawia się w Workerze: `npx wrangler secret put RESEND_API_KEY` (tak samo `RESEND_FROM_EMAIL` i `CONTACT_EMAIL`). Zmienne do lokalnego podglądu Workera trzymamy w `.dev.vars`.
-- Adres strony w canonicalach, Open Graph, sitemapie i robots.txt jest stały: `https://coordination.pl` (`lib/site.ts`). Główny adres `*.workers.dev` przekierowuje (301) na coordination.pl, a podglądy wersji na `*.workers.dev` dostają `X-Robots-Tag: noindex`, żeby Google nie indeksował duplikatów (`worker.ts`).
+- Adres strony w canonicalach, Open Graph, sitemapie i robots.txt jest stały: `https://coordination.pl` (`lib/site.ts`). Główny adres `*.workers.dev` przekierowuje (301) na coordination.pl, a podglądy wersji na `*.workers.dev` dostają `X-Robots-Tag: noindex`, żeby Google nie indeksował duplikatów (`worker.ts`). Pozostałe przekierowania opisuje „SEO techniczne” niżej.
 - `next/image` optymalizuje obrazy przez binding Cloudflare Images (`IMAGES`).
 - W Workers Builds komenda buildu to `npx opennextjs-cloudflare build`, a deployu `npx opennextjs-cloudflare deploy`. Sam `wrangler deploy` nie wgra stron statycznych do cache w KV.
 
@@ -45,6 +46,44 @@ Darmowy plan Workers daje żądaniu 10 ms CPU, a render strony przez Reacta zajm
 - **Panel admina ponawia** żądania zakończone błędem 500/503, poza tworzeniem wpisu i pytania.
 
 `sitemap.xml` i panel admina dalej renderują się przy każdym żądaniu. Plan Workers Paid (limit 30 s CPU) usunąłby ograniczenie, ale cache dalej by się przydał.
+
+## SEO techniczne
+
+Po deployu warto przejść listę z [`docs/seo-checklist.md`](docs/seo-checklist.md) (Google Search Console).
+
+### Jeden adres strony
+
+`worker.ts` przekierowuje (301, tylko GET i HEAD; formularze i API przechodzą bez zmian) każdy duplikat na `https://coordination.pl` z tą samą ścieżką i parametrami:
+
+- `http://...` na `https://...`,
+- `www.coordination.pl` i każdy inny host poza `coordination.pl` i `*.workers.dev` na `https://coordination.pl` (`localhost` zostaje, żeby działał `npm run preview`).
+
+Żeby to zadziałało dla `www`, w Cloudflare musi istnieć rekord DNS `www` (proxy włączone) kierowany do Workera. Opcja „Always Use HTTPS” w Cloudflare robi to samo dla `http://` i może być włączona równolegle. Decyzje są w `lib/legacy-urls.ts`, który nie importuje niczego, więc testy (`npm run test:seo`) uruchamia sam Node.
+
+### Stare adresy z WordPressa
+
+| Stary adres | Dokąd (301) | Gdzie |
+| --- | --- | --- |
+| `/?p=<id>`, `/?page_id=<id>`, `/?attachment_id=<id>` | `/<slug>` wpisu z `posts.wp_id = <id>`, jeśli jest opublikowany i jego data już minęła; inaczej `/` | `worker.ts` |
+| `/wp-content/uploads/RRRR/MM/<plik>` | `/media/<key>` zdjęcia z tabeli `media` (patrz niżej); bez dopasowania 410 | `worker.ts` |
+| `/category/...`, `/author/...` | `/wiedza` | `next.config.ts` |
+| `/odcinek-podcastu` | `/podcasty` | `next.config.ts` |
+| `/odcinek-podcastu/<slug>/...` | `/<slug>` | `next.config.ts` |
+| `/o-nas`, `/doradztwo-dla-firm` | `/` (FAQ z dawnej strony doradztwa jest pod `/faq`) | `next.config.ts` |
+| `/jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem` | ten sam adres z `-2` (w bazie jest tylko ta wersja) | `next.config.ts` |
+| `/<slug>/<cokolwiek>` (strony zdjęć, `/<slug>/feed`) | `/<slug>`, ale tylko gdy taki wpis jest widoczny; inaczej od razu 404 | `app/[slug]/[subpage]/route.ts` |
+
+Adresy z `/` na końcu Next.js najpierw przekierowuje (308) na wersję bez ukośnika. Słowa zajęte przez te przekierowania (`o-nas`, `doradztwo-dla-firm`, `odcinek-podcastu`, `category`, `author` i slug wersji bez `-2`) są w `RESERVED_SLUGS` (`lib/blog/posts.ts`), więc panel nie pozwoli założyć wpisu, którego przekierowanie by zasłoniło. Pozostałe adresy `/wp-*` i `*.php` zostają bez zmian (odcina je WAF).
+
+**Zdjęcia z `/wp-content/uploads/`.** Worker bierze nazwę pliku, usuwa dopiski WordPressa (`-300x200`, `-scaled`, `-e1234567890`) i szuka w `media.original_name` (bez rozróżniania wielkości liter) dokładnie tej nazwy z rozszerzeniem z adresu, a gdy jej nie ma, tej samej nazwy z dowolnym rozszerzeniem. Tylko jedno trafienie daje 301 na `/media/<key>` (WebP); brak albo kilka trafień daje `410 Gone` z `X-Robots-Tag: noindex`. **Uwaga:** reguła WAF w Cloudflare „Block scanners” blokuje (403) wszystko, co zawiera `wp-content`, więc do Workera te żądania nie dochodzą, dopóki reguła nie zostanie zawężona (np. z wyjątkiem ścieżek zaczynających się od `/wp-content/uploads/`).
+
+### robots.txt, sitemap, metadane
+
+- `robots.txt` (`app/robots.ts`): `Allow: /`, `Disallow: /api/`, `Disallow: /admin` i link do sitemapy. Parametrów i ścieżek `wp-*` celowo nie blokuje: Google musi je pobrać, żeby zobaczyć przekierowania.
+- `sitemap.xml` (`app/sitemap.ts`) powstaje przy każdym żądaniu z bazy: nowe wpisy i wpisy z datą w przyszłości (gdy ta nadejdzie) pojawiają się same, nic nie trzeba edytować. Strony serwisu są na liście `PAGES`; strona główna, `/wiedza` i `/podcasty` mają `lastmod` równy najnowszej zmianie wpisu, wpisy swoją datę `updated_at`. Kolejnych stron list nie ma w sitemapie.
+- Każda strona ma własny canonical i `og:url`. Layout nie ustawia domyślnego canonicala, więc 404, `/admin` i strony błędów nie wskazują na stronę główną.
+- JSON-LD (`lib/structured-data.ts`): na stronie głównej `Organization` i `WebSite`, przy wpisie `BlogPosting` i `BreadcrumbList`, na `/faq` `FAQPage`.
+- Lista wpisów pokazuje numery wszystkich stron, dopóki jest ich najwyżej 20, więc każdy wpis jest najwyżej dwa kliknięcia od `/wiedza`.
 
 ## Blog i panel `/admin`
 
@@ -89,7 +128,8 @@ Pytania leżą w tej samej bazie co wpisy, w tabeli `faq_questions` (`migrations
 - `app/globals.css` - reset, tokeny i lokalne fonty;
 - `app/api/contact/route.ts` - obsługa formularza kontaktowego;
 - `app/api/faq/route.ts` - zapis pytań z formularza FAQ, `app/api/home/route.ts` - dane strony głównej w `npm run dev`;
-- `worker.ts` - wejście Workera: zdjęcia i `/api/home` bez Next.js, cron, reszta do OpenNext;
+- `worker.ts` - wejście Workera: zdjęcia i `/api/home` bez Next.js, przekierowania duplikatów i starych adresów, cron, reszta do OpenNext;
+- `lib/legacy-urls.ts` (+ `lib/legacy-urls.test.mts`) - które stare adresy dokąd prowadzą; `lib/structured-data.ts` - JSON-LD;
 - `app/[slug]/` - strona wpisu, `app/wiedza/[[...page]]/` - lista wpisów, `app/faq/[[...rest]]/` - FAQ, `app/admin/` - panel bloga i FAQ, `app/api/admin/` - jego API, `app/media/` - serwowanie zdjęć w `npm run dev`;
 - `lib/db.ts`, `lib/media.ts`, `lib/blog/`, `lib/faq/` - baza (D1 / SQLite), zdjęcia (KV / dysk), wpisy i pytania FAQ; `lib/home-feed.ts` - pobieranie `/api/home` w przeglądarce;
 - `migrations/` - schemat bazy dla D1 i lokalnego SQLite;

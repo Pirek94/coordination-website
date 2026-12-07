@@ -10,6 +10,7 @@ import SiteNav from "@/components/SiteNav/SiteNav";
 import { htmlToText } from "@/lib/blog/content";
 import { listPublishedFaq } from "@/lib/faq/questions";
 import { baseOpenGraph, siteUrl } from "@/lib/site";
+import { jsonLdHtml } from "@/lib/structured-data";
 import styles from "./faq.module.css";
 
 // The answers come from the database, which the build cannot read, so the
@@ -137,11 +138,7 @@ export default async function FaqPage({ params }: Props) {
       <Footer />
 
       {entries.length > 0 && (
-        <script
-          type="application/ld+json"
-          // "<" never closes the script tag early, whatever a question contains.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(structuredData)} />
       )}
     </>
   );

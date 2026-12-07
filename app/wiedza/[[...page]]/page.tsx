@@ -4,6 +4,7 @@ import PostIndex, { POSTS_PER_PAGE, pageHref, readPage } from "@/components/Post
 import Footer from "@/components/Footer/Footer";
 import SiteNav from "@/components/SiteNav/SiteNav";
 import { listPublishedPosts } from "@/lib/blog/posts";
+import { baseOpenGraph } from "@/lib/site";
 
 // Each page of the list is rendered on its first visit, then served from the
 // page cache until a change in /admin marks it stale (lib/blog/cache.ts). The
@@ -21,10 +22,14 @@ type Props = { params: Promise<{ page?: string[] }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = readPage((await params).page, BASE_PATH);
 
+  const title = page === 1 ? "Baza wiedzy" : `Baza wiedzy - strona ${page}`;
+  const url = pageHref(BASE_PATH, page);
+
   return {
-    title: page === 1 ? "Baza wiedzy" : `Baza wiedzy - strona ${page}`,
+    title,
     description: DESCRIPTION,
-    alternates: { canonical: pageHref(BASE_PATH, page) },
+    alternates: { canonical: url },
+    openGraph: { ...baseOpenGraph, title: `${title} | Coordination`, description: DESCRIPTION, url },
   };
 }
 

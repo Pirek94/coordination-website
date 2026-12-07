@@ -52,12 +52,15 @@ export class PostError extends Error {
 }
 
 /**
- * Posts live at /<slug>, next to the site's own pages, which would win over a
- * post with the same address.
+ * Posts live at /<slug>, next to the site's own pages and the redirects from
+ * old WordPress addresses (next.config.ts), which would win over a post with
+ * the same address.
  */
 const RESERVED_SLUGS = new Set([
   "admin", "api", "media", "wiedza", "faq", "o-nas", "dla-kogo", "proces", "wsparcie", "spolecznosc",
   "podcast-pno", "podcasty", "odcinek-podcastu", "regulamin", "polityka-prywatnosci", "assets", "fonts", "images",
+  "doradztwo-dla-firm", "category", "author",
+  "jak-uporzadkowac-mala-firme-i-odzyskac-kontrole-nad-jej-dzialaniem",
 ]);
 
 const text = (value: unknown, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
