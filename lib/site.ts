@@ -9,6 +9,13 @@
  */
 export const siteUrl = "https://coordination.pl";
 
+export const siteName = "Coordination";
+
+/** The home page's title and description, also the default for pages without their own. */
+export const siteTitle = "Coordination - rozwój firmy zaczyna się od dobrych decyzji";
+export const siteDescription =
+  "Doradztwo strategiczne dla właścicieli małych firm usługowych, produkcyjnych i handlowych. Uporządkuj priorytety i podejmuj lepsze decyzje z Coordination.";
+
 /**
  * Open Graph shared by every page. A page that sets `openGraph` replaces the
  * root layout's whole object, so pages spread this in to keep the image.
@@ -16,7 +23,7 @@ export const siteUrl = "https://coordination.pl";
 export const baseOpenGraph = {
   type: "website" as const,
   locale: "pl_PL",
-  siteName: "Coordination",
+  siteName,
   images: [{
     url: "/images/coordination-og.png",
     width: 1200,

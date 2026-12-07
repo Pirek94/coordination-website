@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import BrandHero from "@/components/BrandHero/BrandHero";
 import SystemOfWork from "@/components/SystemOfWork/SystemOfWork";
 import Pricing from "@/components/Pricing/Pricing";
@@ -12,6 +13,13 @@ import HelpFinder from "@/components/HelpFinder/HelpFinder";
 import ProcessTimeline from "@/components/ProcessTimeline/ProcessTimeline";
 import ReadinessPaths from "@/components/ReadinessPaths/ReadinessPaths";
 import HomeFaq from "@/components/HomeFaq/HomeFaq";
+import { baseOpenGraph, siteDescription, siteTitle } from "@/lib/site";
+
+// Title and description are the root layout's defaults.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...baseOpenGraph, title: siteTitle, description: siteDescription, url: "/" },
+};
 
 // Static: rendering this page per request cost ~35 ms of CPU against the free
 // Workers plan's 10 ms. Its changing parts, the newest post and the first FAQ

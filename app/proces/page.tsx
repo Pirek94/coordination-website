@@ -1,4 +1,4 @@
-
+import { baseOpenGraph } from "@/lib/site";
 import type { Metadata } from "next";
 import ContactMail from "@/components/ContactMail/ContactMail";
 import SubpageHeader from "@/components/SubpageHeader/SubpageHeader";
@@ -14,11 +14,15 @@ import CollaborationViews from "./components/CollaborationViews/CollaborationVie
 import Objections from "./components/Objections/Objections";
 import styles from "./proces.module.css";
 
+const TITLE = "Jak pracujemy";
+const DESCRIPTION =
+  "Proces pracy z Coordination - od diagnozy, przez ustalenie kierunku i strategii sprzedaży, po wdrożenie i utrzymanie. Z nami przejdziesz cały proces.";
+
 export const metadata: Metadata = {
-  title: "Jak pracujemy",
-  description:
-    "Proces pracy z Coordination - od diagnozy, przez ustalenie kierunku i strategii sprzedaży, po wdrożenie i utrzymanie. Z nami przejdziesz cały proces.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/proces" },
+  openGraph: { ...baseOpenGraph, title: `${TITLE} | Coordination`, description: DESCRIPTION, url: "/proces" },
 };
 
 const phases: readonly { name: string; description: string }[] = [

@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { baseOpenGraph, siteUrl } from "@/lib/site";
-
-const title = "Coordination - rozwój firmy zaczyna się od dobrych decyzji";
-const description =
-  "Doradztwo strategiczne dla właścicieli małych firm usługowych, produkcyjnych i handlowych. Uporządkuj priorytety i podejmuj lepsze decyzje z Coordination.";
+import { baseOpenGraph, siteDescription as description, siteTitle as title, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -14,7 +10,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Coordination" }],
   creator: "Coordination",
   publisher: "Coordination",
-  alternates: { canonical: "/" },
+  // No default canonical: pages set their own, and one inherited from here
+  // would point the 404 page, /admin and error pages at the home page.
   openGraph: { ...baseOpenGraph, title, description },
   twitter: {
     card: "summary_large_image",

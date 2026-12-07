@@ -1,3 +1,4 @@
+import { baseOpenGraph } from "@/lib/site";
 import type { Metadata } from "next";
 import { ArrowDown } from "lucide-react";
 import SubpageHeader from "@/components/SubpageHeader/SubpageHeader";
@@ -12,11 +13,15 @@ import { SUPPORT_AREAS } from "@/lib/content/support";
 import ConnectionMap from "./components/ConnectionMap/ConnectionMap";
 import styles from "./wsparcie.module.css";
 
+const TITLE = "Obszary wsparcia";
+const DESCRIPTION =
+  "W czym pomagamy właścicielom małych firm - strategia, model biznesowy, dobór klientów, oferta, ceny i marże, sprzedaż, marketing, role i odpowiedzialność, procesy, technologia i zarządzanie zmianą.";
+
 export const metadata: Metadata = {
-  title: "Obszary wsparcia",
-  description:
-    "W czym pomagamy właścicielom małych firm - strategia, model biznesowy, dobór klientów, oferta, ceny i marże, sprzedaż, marketing, role i odpowiedzialność, procesy, technologia i zarządzanie zmianą.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/wsparcie" },
+  openGraph: { ...baseOpenGraph, title: `${TITLE} | Coordination`, description: DESCRIPTION, url: "/wsparcie" },
 };
 
 const areas = SUPPORT_AREAS;
