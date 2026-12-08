@@ -109,3 +109,38 @@ export function hasStem(originalName: string, stem: string) {
 
 /** Escapes LIKE wildcards, for `LIKE ? ESCAPE '\'`. */
 export const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+/**
+ * Paths that only vulnerability scanners ask for (/.env, /wp-login.php,
+ * /recentservers.xml, /config/database.yml.old, /aws-keys.php, ...). Nothing
+ * with a dot in its last segment is a page of this site: posts are `[a-z0-9-]`
+ * slugs (slugify in lib/blog/content.ts; no slug in D1 breaks that), the files
+ * of `public/` are served before the Worker runs, and the only generated files
+ * are robots.txt and sitemap.xml. So the Worker answers these 404 itself,
+ * instead of starting Next.js, which would look the page up in the KV page
+ * cache (a read for every probe) and in D1 before rendering a 404.
+ */
+const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml"]);
+
+export function isProbePath(pathname: string): boolean {
+  let path = pathname;
+
+  try {
+    // Scanners double-encode (/%252f%252eenv); decode until nothing changes.
+    for (let i = 0; i < 3; i++) path = decodeURIComponent(path);
+  } catch {
+    // Not decodable: nothing this site serves.
+    return true;
+  }
+
+  // The legacy upload addresses (/wp-content/uploads/...) are decided elsewhere.
+  if (path.startsWith(UPLOADS_PREFIX)) return false;
+  // Next.js, media and the API have their own rules (e.g. /api/home, /_next/image).
+  if (path.startsWith("/_next/") || path.startsWith("/media/") || path.startsWith("/api/")) return false;
+  if (SITE_FILES.has(path) || path.startsWith("/.well-known/")) return false;
+  // Search Console's verification file (public/google<hex>.html), normally served as a static asset.
+  if (/^\/google[0-9a-f]+\.html$/.test(path)) return false;
+
+  // A dot file or folder anywhere (/.env, /app/.git/config), or a file name in the last segment.
+  return /(^|\/)\./.test(path) || path.slice(path.lastIndexOf("/") + 1).includes(".");
+}

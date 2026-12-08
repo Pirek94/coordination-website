@@ -1,7 +1,7 @@
 // Run with: npm run test:seo  (node --experimental-strip-types --test lib/legacy-urls.test.mts)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canonicalHostRedirect, escapeLike, hasStem, legacyQuery, uploadName } from "./legacy-urls.ts";
+import { canonicalHostRedirect, escapeLike, hasStem, isProbePath, legacyQuery, uploadName } from "./legacy-urls.ts";
 
 const site = "https://coordination.pl";
 const url = (value: string) => new URL(value);
@@ -70,4 +70,22 @@ test("a stored name matches a stem only with exactly one extension", () => {
 
 test("LIKE wildcards are escaped", () => {
   assert.equal(escapeLike("a_b%c\\d"), "a\\_b\\%c\\\\d");
+});
+
+test("scanner probes are recognised, the site's own addresses are not", () => {
+  for (const path of [
+    "/.env", "/.env.stage", "/core/app/.env", "/.git/config", "/wp-login.php", "/config/database.yml.old",
+    "/aws-keys.php", "/%2eenv.db", "/%252f%252eenv.credentials", "/s3.yml", "/phpinfo.php.bak", "/media.zip", "/recentservers.xml", "/inc/config.php", "/%E0%A4%A",
+  ]) {
+    assert.equal(isProbePath(path), true, path);
+  }
+
+  for (const path of [
+    "/", "/wiedza", "/wiedza/strona/2", "/faq", "/podcast-pno", "/robots.txt", "/sitemap.xml",
+    "/google13cf27dbf5d4ae5d.html", "/api/home", "/api/contact", "/media/2026/11/foto-0123456789.webp",
+    "/_next/image", "/.well-known/security.txt", "/czy-warto-rozszerzac-oferte-w-malej-firmie",
+    "/wp-content/uploads/2024/05/x.json", "/zabawa-z-kropka", "/jak-zwiekszyc-sprzedaz-wsrod-obecnych-klientow/feed",
+  ]) {
+    assert.equal(isProbePath(path), false, path);
+  }
 });

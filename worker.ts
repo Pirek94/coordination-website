@@ -13,7 +13,7 @@
 import openNext from "./.open-next/worker.js";
 import { LATEST_POST_SQL, VISIBLE, toSummary, type PostRow } from "./lib/blog/rows";
 import { HOME_FAQ_SQL, toPublicFaq, type FaqRow } from "./lib/faq/rows";
-import { canonicalHostRedirect, escapeLike, hasStem, legacyQuery, uploadName, UPLOADS_PREFIX, type LegacyQuery } from "./lib/legacy-urls";
+import { canonicalHostRedirect, escapeLike, hasStem, isProbePath, legacyQuery, uploadName, UPLOADS_PREFIX, type LegacyQuery } from "./lib/legacy-urls";
 import { isMediaKey, mediaNotFound, mediaResponse, readMedia, type MediaStore } from "./lib/media-response";
 import { siteUrl } from "./lib/site";
 
@@ -125,6 +125,11 @@ async function route(request: Request, url: URL, read: boolean, env: Env, ctx: C
 
   if (read && pathname.startsWith(UPLOADS_PREFIX)) return oldUpload(url, env);
 
+  // Scanner probes (/.env, /wp-login.php, ...) are a large share of the requests
+  // that reach Next.js; each one cost a KV read for the page cache lookup and a
+  // D1 query. They get the 404 they got before, without any of that.
+  if (read && isProbePath(pathname)) return probeNotFound();
+
   return next.fetch(request, env, ctx);
 }
 
@@ -147,6 +152,10 @@ async function legacyQueryTarget(legacy: LegacyQuery, env: Env) {
     return "/";
   }
 }
+
+/** The 404 for addresses no page of this site could have, see `isProbePath`. */
+const probeNotFound = () =>
+  new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
 
 /** Gone for good: nothing will be at the address again, so search engines drop it. */
 const gone = () => new Response("Gone", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
