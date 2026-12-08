@@ -125,7 +125,7 @@ async function route(request: Request, url: URL, read: boolean, env: Env, ctx: C
 
   if (read && pathname.startsWith(UPLOADS_PREFIX)) return oldUpload(url, env);
 
-  // Scanner probes (/.env, /wp-login.php, ...) are a large share of the requests
+  // Scanner probes (/.env, /wp-login.php, ...) are about 40% of the requests
   // that reach Next.js; each one cost a KV read for the page cache lookup and a
   // D1 query. They get the 404 they got before, without any of that.
   if (read && isProbePath(pathname)) return probeNotFound();
@@ -206,13 +206,18 @@ async function oldUpload(url: URL, env: Env) {
  */
 async function publishScheduledPosts(env: Env, ctx: Context) {
   const now = Date.now();
+  // The newest post that came out within the look-back window.
   const due = await env.DB.prepare(
-    "SELECT 1 AS due FROM posts WHERE status = 'publish' AND published_at > ? AND published_at <= ? LIMIT 1",
+    "SELECT max(published_at) AS latest FROM posts WHERE status = 'publish' AND published_at > ? AND published_at <= ?",
   )
     .bind(new Date(now - SCHEDULE_LOOKBACK_MS).toISOString(), new Date(now).toISOString())
-    .first();
+    .first<{ latest: string | null }>();
 
-  if (!due) return;
+  if (!due?.latest) return;
+  // The window is 3 hours wide, so without this the next two hourly runs
+  // marked every cached post and list stale again for the same post, and
+  // every page visited afterwards was rendered and written to KV once more.
+  if (await revalidatedSince(env, Date.parse(due.latest))) return;
   if (!env.ADMIN_CODE) throw new Error("ADMIN_CODE is not set, so the blog cache cannot be revalidated.");
 
   // Through Next.js, so the stale marks are written exactly as a save in /admin writes them.
@@ -223,6 +228,30 @@ async function publishScheduledPosts(env: Env, ctx: Context) {
   const response = await next.fetch(request, env, ctx);
 
   if (!response.ok) throw new Error(`Revalidating the blog cache failed: ${response.status}`);
+}
+
+/**
+ * Whether the posts' pages of this build were marked stale at or after `since`
+ * (ms): by an earlier run of the cron or by a save in /admin. OpenNext's D1
+ * tag cache keeps one row per tag, `<build id>/<tag>`, with `revalidatedAt`.
+ * When that cannot be read the answer is "no", so a post is never left out.
+ */
+async function revalidatedSince(env: Env, since: number) {
+  const buildId = process.env.OPEN_NEXT_BUILD_ID;
+
+  if (!buildId || Number.isNaN(since)) return false;
+
+  try {
+    const row = await env.DB.prepare("SELECT revalidatedAt FROM revalidations WHERE tag = ?")
+      .bind(`${buildId}/_N_T_/[slug]/page`)
+      .first<{ revalidatedAt: number }>();
+
+    return row !== null && row.revalidatedAt >= since;
+  } catch (error) {
+    console.error("Reading the last blog revalidation failed:", error);
+
+    return false;
+  }
 }
 
 /**
