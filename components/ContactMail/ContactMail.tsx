@@ -10,6 +10,31 @@ import styles from "./ContactMail.module.css";
 const DRAFT =
   "Cześć, chciałbym umówić się na bezpłatną konsultację i porozmawiać o mojej firmie. Do usłyszenia.";
 
+/** Client voices; the first is the featured one, given the full width. */
+const TESTIMONIALS = [
+  {
+    name: "Adrian Mech",
+    initials: "AM",
+    role: "CEO Inoveria",
+    quote:
+      "Z ręką na sercu polecam usługi firmy. Szymon to niesamowicie kompetentna osoba z ogromną wiedzą w temacie przedsiębiorczości i rozwoju osobistego. Do klientów podchodzi z pełnym profesjonalizmem i zaangażowaniem. Super atmosfera, można się czuć swobodnie podczas konsultacji.",
+  },
+  {
+    name: "Maciej Podhalicz",
+    initials: "MP",
+    role: "Bestpit",
+    quote:
+      "Dzięki Twojej pomocy uzyskałem przejrzysty kompas na cel jaki biznesowo chcę osiągnąć. Jako jeden z nielicznych nie obiecałeś gruszek na wierzbie, ale dowiozłeś merytorycznie dużo więcej niż zakładaliśmy na początku.",
+  },
+  {
+    name: "Oliwier Groszek",
+    initials: "OG",
+    role: "BizID",
+    quote:
+      "Współpracuję z Szymonem od kilku miesięcy. Wspólnie udało nam się znacząco podnieść moje wyniki, oraz znaleźć więcej czasu wolnego - i to wszystko się przestało wykluczać.",
+  },
+];
+
 export default function ContactMail() {
   const stageRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
@@ -99,31 +124,30 @@ export default function ContactMail() {
           2–3 spotkania; cena całego etapu wynosi 500 zł netto.
         </SectionIntro>
 
-        <figure className={styles.testimonial}>
-          <Quote className={styles.quoteMark} aria-hidden="true" />
-          <blockquote className={styles.quote}>
-            Z ręką na sercu polecam usługi firmy. Szymon to niesamowicie kompetentna osoba
-            z ogromną wiedzą w temacie przedsiębiorczości i rozwoju osobistego. Do klientów
-            podchodzi z pełnym profesjonalizmem i zaangażowaniem. Super atmosfera, można się czuć
-            swobodnie podczas konsultacji.
-          </blockquote>
-          <figcaption className={styles.author}>
-            <span className={styles.avatar} aria-hidden="true">
-              AM
-            </span>
-            <span className={styles.who}>
-              <span className={styles.nameRow}>
-                <span className={styles.authorName}>Adrian Mech</span>
-                <span className={styles.stars} role="img" aria-label="Ocena 5 na 5">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <Star key={i} aria-hidden="true" />
-                  ))}
+        <div className={styles.testimonials}>
+          {TESTIMONIALS.map(({ name, initials, role, quote }) => (
+            <figure className={styles.testimonial} key={name}>
+              <Quote className={styles.quoteMark} aria-hidden="true" />
+              <blockquote className={styles.quote}>{quote}</blockquote>
+              <figcaption className={styles.author}>
+                <span className={styles.avatar} aria-hidden="true">
+                  {initials}
                 </span>
-              </span>
-              <span className={styles.authorRole}>CEO Inoveria</span>
-            </span>
-          </figcaption>
-        </figure>
+                <span className={styles.who}>
+                  <span className={styles.nameRow}>
+                    <span className={styles.authorName}>{name}</span>
+                    <span className={styles.stars} role="img" aria-label="Ocena 5 na 5">
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <Star key={i} aria-hidden="true" />
+                      ))}
+                    </span>
+                  </span>
+                  <span className={styles.authorRole}>{role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
       <MailForm
