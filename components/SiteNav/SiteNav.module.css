@@ -193,6 +193,12 @@
    */
   /* A transition plays at the pace of the state it heads to: tucking back
      into the corner runs twice as fast as opening out to the centre. */
+  /* The track is pushed half its width past the right edge; clipped, so the
+     page does not grow sideways (iOS would let it zoom out to that width). */
+  .bar {
+    overflow-x: clip;
+  }
+
   .track {
     --slide: 275ms cubic-bezier(0.65, 0, 0.35, 1);
     display: flex;
