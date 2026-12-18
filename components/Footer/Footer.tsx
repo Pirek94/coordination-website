@@ -22,7 +22,7 @@ export default function Footer() {
         <div><h3>Zasoby</h3><Link href="/wiedza">Baza wiedzy</Link><Link href="/spolecznosc">Społeczność</Link><Link href="/podcast-pno">Podcast</Link><Link href="/faq">FAQ Hub</Link></div>
         <div><h3>Szybki kontakt</h3><a href="mailto:kontakt@coordination.pl">kontakt@coordination.pl</a><a href="tel:+48790485873">+48 790 485 873</a></div>
       </div>
-      <div className={styles.footerBottom}>Copyright © 2026 Coordination <span>|</span> <Link href="/regulamin">Regulamin</Link> <span>|</span> <Link href="/polityka-prywatnosci">Polityka prywatności</Link></div>
+      <div className={styles.footerBottom}>Copyright © 2026 Coordination <span>|</span> <Link href="/regulamin">Regulamin</Link> <span>|</span> <Link href="/polityka-prywatnosci">Polityka prywatności</Link> <span>|</span> <a href="https://bizid.pl" target="_blank" rel="noopener">Powered by BizID</a></div>
     </footer>
   );
 }
